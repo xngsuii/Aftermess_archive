@@ -1,6 +1,6 @@
 // 프로필 편집기: 서버에 저장하지 않고 이 브라우저(IndexedDB)에만 보관한다
-import { esc, toast, buildFields } from "./ui.js";
-import { PROFILE_FIELDS, renderProfile, imgStyle, sideFigStyle, packProfile, parseProfile, dragAxis, imgDelta, fitImg } from "./profile.js";
+import { esc, toast, buildFields } from "./ui.js?v=2";
+import { PROFILE_FIELDS, renderProfile, imgStyle, sideFigStyle, packProfile, parseProfile, dragAxis, imgDelta, fitImg } from "./profile.js?v=2";
 
 const FONT = "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css";
 const BLANK = () => ({ faction: "ww", affil: [{ k: "기관", v: "" }, { k: "소속", v: "" }, { k: "직무", v: "" }], tracks: [] });

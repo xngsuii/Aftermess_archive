@@ -1,7 +1,7 @@
 // 페르소나 페이지: 사이트 왼쪽에 숨겨 둔 화면. 페르소나는 characters에 persona: true 로 저장한다.
-import { S, FAC, newId, saveChar, delChar, saveImage, delImage, collectIds } from "./store.js";
-import { esc, inl, bgAttr, hydrate, toast, openForm, why } from "./ui.js";
-import { PROFILE_FIELDS, renderProfile, parseProfile } from "./profile.js";
+import { S, FAC, newId, saveChar, delChar, saveImage, delImage, collectIds } from "./store.js?v=2";
+import { esc, inl, bgAttr, hydrate, toast, openForm, why } from "./ui.js?v=2";
+import { PROFILE_FIELDS, renderProfile, parseProfile } from "./profile.js?v=2";
 
 const SIL = `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice"><path d="M50 14c-13 0-21 10-21 24 0 9 3 17 8 22-2 4-6 6-14 9C10 74 4 84 2 100h96c-2-16-8-26-21-31-8-3-12-5-14-9 5-5 8-13 8-22 0-14-8-24-21-24z"/></svg>`;
 const GROUPS = [...FAC, "none"];

@@ -1,5 +1,5 @@
 // Firestore 읽기/쓰기와 이미지 압축
-import { db } from "./firebase.js";
+import { db } from "./firebase.js?v=2";
 import { doc, getDoc, getDocs, setDoc, deleteDoc, collection }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 

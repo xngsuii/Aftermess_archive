@@ -1,8 +1,8 @@
 // 사이트의 캐릭터·페르소나 프로필을 이미지(PNG)나 HTML 파일로 내려받는다 (로그인 상태에서만 버튼이 보인다)
 // HTML 파일에는 프로필 편집기에서 다시 불러올 수 있도록 데이터도 같이 넣어 둔다.
-import { getImage } from "./store.js";
-import { esc, toast } from "./ui.js";
-import { renderProfile, packProfile, fitImg } from "./profile.js";
+import { getImage } from "./store.js?v=2";
+import { esc, toast } from "./ui.js?v=2";
+import { renderProfile, packProfile, fitImg } from "./profile.js?v=2";
 
 const FONT = "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css";
 // 목록 카드·에셋 같은 사이트 전용 값은 빼고 프로필만 남긴다
@@ -33,6 +33,10 @@ const fileName = c => (c.name || c.num || "profile").replace(/[\\/:*?"<>|]/g, "_
 
 export async function exportProfile(c, kind, btn) {
   const label = btn?.textContent;
+  // 화면에서 펼쳐 둔 도입부·Secret은 이미지에서도 펼친 채로
+  const shown = btn?.closest(".file")?.querySelector(".pf");
+  const openTrk = shown ? [...shown.querySelectorAll(".pf-trk")].map((t, i) => t.classList.contains("open") ? i : -1).filter(i => i >= 0) : [];
+  const openSecret = !!shown?.querySelector(".pf-secret.open");
   if (btn) { btn.disabled = true; btn.textContent = "만드는 중…"; }
   try {
     const d = await prep(c);
@@ -52,11 +56,14 @@ export async function exportProfile(c, kind, btn) {
       const base = new URL(".", location.href).href;
       box.srcdoc = `<!doctype html><html lang="ko" data-theme="${document.documentElement.dataset.theme}"><head><meta charset="utf-8"><base href="${base}">
 <link rel="stylesheet" href="${FONT}"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/profile.css">
-<style>html,body{margin:0;background:var(--bg)}</style></head><body data-faction="${esc(d.faction)}">${renderProfile(d, {})}</body></html>`;
+<style>html,body{margin:0;background:var(--bg)}*{transition:none!important}</style></head><body data-faction="${esc(d.faction)}">${renderProfile(d, {})}</body></html>`;
       document.body.append(box);
       try {
         await new Promise(r => { box.onload = r; });
         const doc = box.contentDocument;
+        const trks = doc.querySelectorAll(".pf-trk");
+        openTrk.forEach(i => { const t = trks[i]; if (t) { t.classList.add("open"); const p = t.querySelector(".pf-plus"); if (p) p.textContent = "−"; } });
+        if (openSecret) { const sc = doc.querySelector(".pf-secret"); if (sc) { sc.classList.add("open"); const p = sc.querySelector(".pf-plus"); if (p) p.textContent = "−"; } }
         await Promise.all([...doc.querySelectorAll("img")].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
         doc.querySelectorAll(".pf-main img").forEach(fitImg);
         await doc.fonts.ready;

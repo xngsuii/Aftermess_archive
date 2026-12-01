@@ -1,5 +1,5 @@
 // 캐릭터 프로필 양식: 사이트의 캐릭터 파일과 프로필 편집기가 같이 쓴다
-import { esc, fmt, inl, imgAttr } from "./ui.js";
+import { esc, fmt, inl, imgAttr } from "./ui.js?v=2";
 
 // site: true 인 항목은 사이트의 캐릭터 편집에서만 쓴다 (프로필 편집기에서는 뺀다)
 export const PROFILE_FIELDS = [

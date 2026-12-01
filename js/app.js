@@ -1,12 +1,12 @@
-import { auth } from "./firebase.js";
+import { auth } from "./firebase.js?v=2";
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { S, FAC, loadAll, useDefaults, getImage, saveImage, delImage, thumbId, newId, saveSite, saveFaction, saveChar, delChar, saveMemo, delMemo } from "./store.js";
-import { esc, inl, fmt, bgAttr, hydrate, toast, lightbox, lbStep, lbClose, openForm, why } from "./ui.js";
-import { PROFILE_FIELDS, renderProfile, toggleTrack, toggleTrackText, toggleSecret, dragAxis, fitImg, imgDelta } from "./profile.js";
-import { openEditor, closeEditor } from "./editor.js";
-import { PACT, hooks, drawPersona, openPersona, closePersona } from "./persona.js";
-import { exportProfile } from "./export.js";
+import { S, FAC, loadAll, useDefaults, getImage, saveImage, delImage, thumbId, newId, saveSite, saveFaction, saveChar, delChar, saveMemo, delMemo } from "./store.js?v=2";
+import { esc, inl, fmt, bgAttr, hydrate, toast, lightbox, lbStep, lbClose, openForm, why } from "./ui.js?v=2";
+import { PROFILE_FIELDS, renderProfile, toggleTrack, toggleTrackText, toggleSecret, dragAxis, fitImg, imgDelta } from "./profile.js?v=2";
+import { openEditor, closeEditor } from "./editor.js?v=2";
+import { PACT, hooks, drawPersona, openPersona, closePersona } from "./persona.js?v=2";
+import { exportProfile } from "./export.js?v=2";
 
 const app = document.getElementById("app");
 S.fold = { people: false, chron: false };
