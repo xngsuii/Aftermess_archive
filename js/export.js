@@ -2,7 +2,7 @@
 // HTML 파일에는 프로필 편집기에서 다시 불러올 수 있도록 데이터도 같이 넣어 둔다.
 import { getImage } from "./store.js";
 import { esc, toast } from "./ui.js";
-import { renderProfile, packProfile } from "./profile.js";
+import { renderProfile, packProfile, fitImg } from "./profile.js";
 
 const FONT = "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css";
 // 목록 카드·에셋 같은 사이트 전용 값은 빼고 프로필만 남긴다
@@ -46,17 +46,22 @@ export async function exportProfile(c, kind, btn) {
       download(fileName(c) + ".html", new Blob([html], { type: "text/html" }));
     } else {
       if (!window.htmlToImage) throw new Error("html-to-image");
-      // 화면 밖에 실제 크기(760px)로 그린 뒤 이미지가 다 불러와지면 찍는다
-      const box = document.createElement("div");
-      box.dataset.faction = d.faction;
-      box.style.cssText = "position:fixed;left:-10000px;top:0;width:760px;background:var(--bg)";
-      box.innerHTML = renderProfile(d, {});
+      // 화면 밖의 760px 폭 창(iframe)에 그린다. 휴대폰에서도 PC와 같은 배치로 찍히도록 (화면 폭에 따른 모바일 배치가 끼어들지 않게)
+      const box = document.createElement("iframe");
+      box.style.cssText = "position:fixed;left:-10000px;top:0;width:760px;height:1200px;border:0";
+      const base = new URL(".", location.href).href;
+      box.srcdoc = `<!doctype html><html lang="ko" data-theme="${document.documentElement.dataset.theme}"><head><meta charset="utf-8"><base href="${base}">
+<link rel="stylesheet" href="${FONT}"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/profile.css">
+<style>html,body{margin:0;background:var(--bg)}</style></head><body data-faction="${esc(d.faction)}">${renderProfile(d, {})}</body></html>`;
       document.body.append(box);
       try {
-        await Promise.all([...box.querySelectorAll("img")].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
-        await document.fonts.ready;
+        await new Promise(r => { box.onload = r; });
+        const doc = box.contentDocument;
+        await Promise.all([...doc.querySelectorAll("img")].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
+        doc.querySelectorAll(".pf-main img").forEach(fitImg);
+        await doc.fonts.ready;
         await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-        const node = box.querySelector(".pf");
+        const node = doc.querySelector(".pf");
         const bg = getComputedStyle(node).getPropertyValue("--bg").trim();
         const url = await window.htmlToImage.toPng(node, { pixelRatio: 2, backgroundColor: bg });
         download(fileName(c) + ".png", await (await fetch(url)).blob());

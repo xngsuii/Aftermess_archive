@@ -36,6 +36,7 @@ function fileHtml(p) {
     : `<div class="psecret"><small>AFTERMESS · PERSONNEL FILE</small><p>${pr ? esc(nameOf(pr)) : "UNKNOWN"}</p><div class="stamp"><b>SECRET FILE</b></div><span>ACCESS DENIED · 아직 열람할 수 없는 기록입니다</span></div>`;
   return `<div class="file" data-faction="${side === "pair" ? pr?.faction || "none" : p.pfac || "none"}"><div class="tabs">${tab("me", esc(p.num || p.name || "PERSONA"))}${tab("pair", pr ? esc(pr.num || pr.name || "PAIR") : "SECRET")}${tab("asset", "ASSET")}<span class="sp"></span>
       ${side === "pair" && pr ? `<button class="btn ps-go" data-a="parch:${pr.id}">ARCHIVE FILE ↗</button>` : ""}
+      ${(me ? p.useProfile !== false : hasProfile(pr)) && side !== "asset" ? `<button class="ed" data-a="pexp:png:${me ? p.id : pr.id}">이미지 저장</button><button class="ed" data-a="pexp:html:${me ? p.id : pr.id}">HTML 저장</button>` : ""}
       <label class="ed" style="cursor:pointer">프로필 파일 불러오기<input type="file" class="ps-file" data-id="${p.id}" accept=".json,.html,.htm" hidden></label>
       <button class="ed" data-a="pedit:${p.id}">페르소나 편집</button></div>
     <div class="pflip"><div class="file-b">${body}</div></div></div>`;
