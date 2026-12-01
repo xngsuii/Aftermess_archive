@@ -6,6 +6,7 @@ import { esc, inl, fmt, bgAttr, hydrate, toast, lightbox, lbStep, lbClose, openF
 import { PROFILE_FIELDS, renderProfile, toggleTrack, toggleTrackText, toggleSecret, dragAxis, fitImg, imgDelta } from "./profile.js";
 import { openEditor, closeEditor } from "./editor.js";
 import { PACT, hooks, drawPersona, openPersona, closePersona } from "./persona.js";
+import { exportProfile } from "./export.js";
 
 const app = document.getElementById("app");
 S.fold = { people: false, chron: false };
@@ -115,8 +116,16 @@ function people() {
     <div class="${S.fold.people ? "shut" : ""}" data-fold="people">${body}
     <div id="file"></div></div></section>`;
 }
-const memoTags = m => [...new Set([...(m.charIds || []).map(id => S.chars.find(x => x.id === id)).filter(Boolean)
-  .sort((a, b) => FAC.indexOf(a.faction) - FAC.indexOf(b.faction) || tagCmp(charTag(a), charTag(b))).map(charTag), ...(m.tags || [])].filter(Boolean))];
+const facTag = k => S.factions[k]?.short || S.factions[k]?.name || k;
+// 진영 인물(2명 이상)이 전부 붙은 메모는 그 진영 태그 하나로 보여 준다
+const fullFacs = m => FAC.filter(k => { const cs = S.chars.filter(c => c.faction === k); return cs.length > 1 && cs.every(c => (m.charIds || []).includes(c.id)); });
+const sortedChars = m => (m.charIds || []).map(id => S.chars.find(x => x.id === id)).filter(Boolean)
+  .sort((a, b) => FAC.indexOf(a.faction) - FAC.indexOf(b.faction) || tagCmp(charTag(a), charTag(b)));
+// 보이는 태그
+const memoTags = m => { const full = fullFacs(m);
+  return [...new Set([...full.map(facTag), ...sortedChars(m).filter(c => !full.includes(c.faction)).map(charTag), ...(m.tags || [])].filter(Boolean))]; };
+// 검색에 걸리는 태그: 보이는 태그 + 진영 태그로 묶인 개인 태그
+const memoKeys = m => [...new Set([...memoTags(m), ...sortedChars(m).map(charTag)].filter(Boolean))];
 const memoDate = m => m.at ? new Date(m.at).toLocaleDateString("sv").replaceAll("-", ".") : "";
 const memoHtml = m => `<article class="memo tg"><button class="memo-h tg-h" data-a="tog"><h4>${esc(m.title || String(m.body || "").slice(0, 40) || "제목 없음")}</h4>
     <time>${memoDate(m)}</time><span class="plus">+</span></button>
@@ -126,7 +135,7 @@ const memoHtml = m => `<article class="memo tg"><button class="memo-h tg-h" data
     <p>${ed("memo:" + m.id)}</p></div></article>`;
 function memoList() {
   const q = (S.q || "").trim().toLowerCase();
-  const list = S.memos.filter(m => (!S.tags.length || S.tags.some(t => memoTags(m).includes(t))) && (!q || ((m.title || "") + " " + (m.body || "")).toLowerCase().includes(q)));
+  const list = S.memos.filter(m => (!S.tags.length || S.tags.some(t => memoKeys(m).includes(t))) && (!q || ((m.title || "") + " " + (m.body || "")).toLowerCase().includes(q)));
   // 한 쪽에 15개씩. 쪽이 많으면 처음·끝과 현재 쪽 주변만 번호를 보여 준다.
   const pages = Math.max(1, Math.ceil(list.length / MEMO_PER)), p = S.memoP = Math.min(Math.max(0, S.memoP), pages - 1);
   const nums = [...Array(pages).keys()].filter(i => pages <= 9 || i === 0 || i === pages - 1 || Math.abs(i - p) <= 2);
@@ -136,8 +145,8 @@ function memoList() {
 function drawMemos() { const box = document.getElementById("memos"); box.innerHTML = memoList(); hydrate(box); }
 function trivia() {
   // 캐릭터 태그는 진영 순서대로(진영 안에서는 숫자 → 알파벳), 그 뒤에 일반 태그
-  const used = new Set(S.memos.flatMap(memoTags));
-  const chars = FAC.flatMap(k => S.chars.filter(c => c.faction === k).map(charTag).filter(t => used.has(t)).sort(tagCmp));
+  const used = new Set(S.memos.flatMap(memoKeys));
+  const chars = [...FAC.map(facTag).filter(t => used.has(t)), ...FAC.flatMap(k => S.chars.filter(c => c.faction === k).map(charTag).filter(t => used.has(t)).sort(tagCmp))];
   const tags = [...new Set([...chars, ...[...used].filter(t => !chars.includes(t)).sort(tagCmp)])];
   S.tags = S.tags.filter(t => used.has(t));
   return `<section id="trivia" class="sec wrap">
@@ -167,7 +176,7 @@ function fileHtml(c) {
     const ms = S.memos.filter(m => (m.charIds || []).includes(c.id));
     body = `<div class="file-pad">${ms.map(memoHtml).join("") || `<p class="empty">이 캐릭터의 메모가 없습니다. Trivia에서 메모에 이 캐릭터 태그를 붙이면 여기에 나옵니다.</p>`}</div>`;
   } else body = renderProfile(c, { pos: `char|${c.id}|mainImgPos`, spos: `char|${c.id}|sideImg` });
-  return `<div class="file"><div class="tabs">${has ? tab("profile", esc(c.num || c.name || "PROFILE")) : ""}${tab("assets", "ASSET")}${tab("memo", "MEMO")}<span class="sp"></span>${ed("char:" + c.id, "캐릭터 편집")}</div><div class="file-b">${body}</div></div>`;
+  return `<div class="file"><div class="tabs">${has ? tab("profile", esc(c.num || c.name || "PROFILE")) : ""}${tab("assets", "ASSET")}${tab("memo", "MEMO")}<span class="sp"></span>${has ? `<button class="ed" data-a="pexp:png:${c.id}">이미지 저장</button><button class="ed" data-a="pexp:html:${c.id}">HTML 저장</button>` : ""}${ed("char:" + c.id, "캐릭터 편집")}</div><div class="file-b">${body}</div></div>`;
 }
 function drawFile(scroll) {
   const box = document.getElementById("file"); if (!box) return;
@@ -303,6 +312,8 @@ const ACT = {
   },
   hmf(_, el) { el.closest(".hmenu").classList.toggle("open"); },
   top() { slideTo(0); },
+  // 프로필 내려받기: "png:캐릭터id" | "html:캐릭터id"
+  pexp(v, el) { const [kind, id] = v.split(":"), c = [...S.chars, ...S.personas].find(x => x.id === id); if (c) exportProfile(c, kind, el); },
   // 모바일: 우하단 진영 바로가기 접기·펼치기 (기억해 둔다)
   fswtog() { const m = document.getElementById("facsw").classList.toggle("min"); try { localStorage.setItem("afms-fsw", m ? "min" : "open"); } catch (e) {} },
   tog(_, el) { el.closest(".tg").classList.toggle("open"); },
