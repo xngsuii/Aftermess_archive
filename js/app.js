@@ -1,12 +1,12 @@
-import { auth } from "./firebase.js?v=2";
+import { auth } from "./firebase.js?v=3";
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { S, FAC, loadAll, useDefaults, getImage, saveImage, delImage, thumbId, newId, saveSite, saveFaction, saveChar, delChar, saveMemo, delMemo } from "./store.js?v=2";
-import { esc, inl, fmt, bgAttr, hydrate, toast, lightbox, lbStep, lbClose, openForm, why } from "./ui.js?v=2";
-import { PROFILE_FIELDS, renderProfile, toggleTrack, toggleTrackText, toggleSecret, dragAxis, fitImg, imgDelta } from "./profile.js?v=2";
-import { openEditor, closeEditor } from "./editor.js?v=2";
-import { PACT, hooks, drawPersona, openPersona, closePersona } from "./persona.js?v=2";
-import { exportProfile } from "./export.js?v=2";
+import { S, FAC, loadAll, useDefaults, getImage, saveImage, delImage, thumbId, newId, saveSite, saveFaction, saveChar, delChar, saveMemo, delMemo } from "./store.js?v=3";
+import { esc, inl, fmt, bgAttr, hydrate, toast, lightbox, lbStep, lbClose, openForm, why } from "./ui.js?v=3";
+import { PROFILE_FIELDS, renderProfile, toggleTrack, toggleTrackText, toggleSecret, dragAxis, fitImg, imgDelta } from "./profile.js?v=3";
+import { openEditor, closeEditor } from "./editor.js?v=3";
+import { PACT, hooks, drawPersona, openPersona, closePersona } from "./persona.js?v=3";
+import { exportProfile } from "./export.js?v=3";
 
 const app = document.getElementById("app");
 S.fold = { people: false, chron: false };
@@ -143,6 +143,8 @@ function memoList() {
   return (list.slice(p * MEMO_PER, (p + 1) * MEMO_PER).map(memoHtml).join("") || `<p class="empty">메모가 없습니다.</p>`) + pager;
 }
 function drawMemos() { const box = document.getElementById("memos"); box.innerHTML = memoList(); hydrate(box); }
+// 태그 모음은 접어 두고, 고른 태그만 보인다
+const tagBoxLabel = () => `TAGS${S.tags.length ? " · " + S.tags.length : ""} ${S.tagOpen ? "−" : "+"}`;
 function trivia() {
   // 캐릭터 태그는 진영 순서대로(진영 안에서는 숫자 → 알파벳), 그 뒤에 일반 태그
   const used = new Set(S.memos.flatMap(memoKeys));
@@ -152,7 +154,7 @@ function trivia() {
   return `<section id="trivia" class="sec wrap">
     <div class="sec-h"><div><h2>Trivia</h2><small>작가 메모 · ${S.memos.length} · 제목을 누르면 펼쳐집니다</small></div><div class="r">${ed("newmemo", "+ 메모 추가")}</div></div>
     <input id="memo-q" class="memo-q" placeholder="제목 · 내용 검색" value="${esc(S.q)}">
-    <div class="chips"><button class="${S.tags.length ? "" : "on"}" data-a="tag:">전체</button>${tags.map(t => `<button class="${S.tags.includes(t) ? "on" : ""}" data-a="tag:${esc(t)}">#${esc(t)}</button>`).join("")}</div>
+    <div class="chips ${S.tagOpen ? "open" : ""}"><button class="tg-box" data-a="tagbox">${tagBoxLabel()}</button><button class="${S.tags.length ? "" : "on"}" data-a="tag:">전체</button>${tags.map(t => `<button class="${S.tags.includes(t) ? "on" : ""}" data-a="tag:${esc(t)}">#${esc(t)}</button>`).join("")}</div>
     <div id="memos">${memoList()}</div>
     <footer class="end"><div class="barcode"></div><span>© AFTERMESS</span></footer></section>`;
 }
@@ -312,6 +314,7 @@ const ACT = {
   },
   hmf(_, el) { el.closest(".hmenu").classList.toggle("open"); },
   top() { slideTo(0); },
+  tagbox(_, el) { S.tagOpen = !S.tagOpen; el.parentElement.classList.toggle("open", S.tagOpen); el.textContent = tagBoxLabel(); },
   // 프로필 내려받기: "png:캐릭터id" | "html:캐릭터id"
   pexp(v, el) { const [kind, id] = v.split(":"), c = [...S.chars, ...S.personas].find(x => x.id === id); if (c) exportProfile(c, kind, el); },
   // 모바일: 우하단 진영 바로가기 접기·펼치기 (기억해 둔다)
@@ -338,7 +341,8 @@ const ACT = {
   tag(t, el) {
     S.tags = !t ? [] : S.tags.includes(t) ? S.tags.filter(x => x !== t) : [...S.tags, t];
     S.memoP = 0;
-    el.parentElement.querySelectorAll("button").forEach(b => { const v = b.dataset.a.slice(4); b.classList.toggle("on", v ? S.tags.includes(v) : !S.tags.length); });
+    el.parentElement.querySelectorAll("button[data-a^='tag:']").forEach(b => { const v = b.dataset.a.slice(4); b.classList.toggle("on", v ? S.tags.includes(v) : !S.tags.length); });
+    const box = el.parentElement.querySelector(".tg-box"); if (box) box.textContent = tagBoxLabel();
     drawMemos();
   },
   page(n) { S.memoP = +n; drawMemos(); document.getElementById("trivia")?.scrollIntoView({ behavior: "instant", block: "start" }); },
@@ -399,9 +403,10 @@ document.addEventListener("click", e => {
 // 테마 버튼: 바꿀 쪽을 그림으로 (어두울 때는 해, 밝을 때는 달)
 const SUN = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>`, MOON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z"/></svg>`;
 const themeLabel = () => {
-  const b = document.getElementById("btn-theme"), light = document.documentElement.dataset.theme === "light";
-  b.innerHTML = light ? MOON : SUN; b.title = b.ariaLabel = light ? "Dark" : "Light";
+  const light = document.documentElement.dataset.theme === "light";
+  document.querySelectorAll(".ic-theme").forEach(b => { b.innerHTML = light ? MOON : SUN; b.title = b.ariaLabel = light ? "Dark" : "Light"; });
 };
+hooks.theme = themeLabel;
 themeLabel();
 // 처음에는 접힌 상태 (펼쳐 둔 적이 있으면 펼친 채로). 접기는 모바일에서만 보인다
 { let v = ""; try { v = localStorage.getItem("afms-fsw") || ""; } catch (e) {} if (v !== "open") document.getElementById("facsw").classList.add("min"); }

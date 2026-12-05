@@ -794,3 +794,26 @@ body.in-persona #facsw,body.in-persona #totop{display:none}
 
 /* v42: LEDGER 페르소나 가로 카드 */
 #persona .lgrid .lcard{cursor:pointer}
+
+/* v43 */
+/* 페르소나 상단바: 왼쪽 추가·불러오기, 오른쪽 테마·로그인·복귀 */
+.ps-bar h3{flex:none;min-width:0}
+.ps-bar .ps-l{display:flex;gap:8px;flex-wrap:wrap;margin-left:12px}
+.ps-bar .ps-r{display:flex;align-items:center;gap:16px;margin-left:auto}
+.ps-bar .ps-t{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--fg2);background:none;border:0;cursor:pointer}
+.ps-bar .ps-t:hover{color:var(--fg)}
+@media(max-width:640px){
+  .ps-bar .ps-r{order:1;gap:12px}
+  .ps-bar .ps-l{order:2;flex-basis:100%;margin-left:0;justify-content:flex-start}
+  .ps-bar .ps-l:empty{display:none}
+}
+/* Trivia 태그 모음: 접혀 있을 때는 고른 태그만 */
+.chips .tg-box{border-color:var(--fg3);color:var(--fg);letter-spacing:.1em}
+.chips:not(.open)>button[data-a^="tag:"]:not(.on),.chips:not(.open)>button[data-a="tag:"]{display:none}
+/* 모바일: 파일 탭 위 버튼 작게 */
+@media(max-width:640px){
+  .file .tabs>.ps-go,body.admin .file .tabs>.ed,body.admin .file .tabs>label.ed{height:20px;font-size:9px!important;padding:0 7px;letter-spacing:.04em}
+}
+/* 페르소나가 열릴 때 뒤 화면이 옆으로 밀리며 페이지 폭을 넓히지 않게 (휴대폰에서 화면이 축소되어 보이던 원인) */
+html:has(body.in-persona){overflow:hidden}
+body{overflow-x:clip}

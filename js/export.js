@@ -1,8 +1,8 @@
 // 사이트의 캐릭터·페르소나 프로필을 이미지(PNG)나 HTML 파일로 내려받는다 (로그인 상태에서만 버튼이 보인다)
 // HTML 파일에는 프로필 편집기에서 다시 불러올 수 있도록 데이터도 같이 넣어 둔다.
-import { getImage } from "./store.js?v=2";
-import { esc, toast } from "./ui.js?v=2";
-import { renderProfile, packProfile, fitImg } from "./profile.js?v=2";
+import { getImage } from "./store.js?v=3";
+import { esc, toast } from "./ui.js?v=3";
+import { renderProfile, packProfile, fitImg } from "./profile.js?v=3";
 
 const FONT = "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css";
 // 목록 카드·에셋 같은 사이트 전용 값은 빼고 프로필만 남긴다

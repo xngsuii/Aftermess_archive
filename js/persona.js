@@ -1,7 +1,7 @@
 // 페르소나 페이지: 사이트 왼쪽에 숨겨 둔 화면. 페르소나는 characters에 persona: true 로 저장한다.
-import { S, FAC, newId, saveChar, delChar, saveImage, delImage, collectIds } from "./store.js?v=2";
-import { esc, inl, bgAttr, hydrate, toast, openForm, why } from "./ui.js?v=2";
-import { PROFILE_FIELDS, renderProfile, parseProfile } from "./profile.js?v=2";
+import { S, FAC, newId, saveChar, delChar, saveImage, delImage, collectIds } from "./store.js?v=3";
+import { esc, inl, bgAttr, hydrate, toast, openForm, why } from "./ui.js?v=3";
+import { PROFILE_FIELDS, renderProfile, parseProfile } from "./profile.js?v=3";
 
 const SIL = `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice"><path d="M50 14c-13 0-21 10-21 24 0 9 3 17 8 22-2 4-6 6-14 9C10 74 4 84 2 100h96c-2-16-8-26-21-31-8-3-12-5-14-9 5-5 8-13 8-22 0-14-8-24-21-24z"/></svg>`;
 const GROUPS = [...FAC, "none"];
@@ -37,7 +37,7 @@ function fileHtml(p) {
   return `<div class="file" data-faction="${side === "pair" ? pr?.faction || "none" : p.pfac || "none"}"><div class="tabs">${tab("me", esc(p.num || p.name || "PERSONA"))}${tab("pair", pr ? esc(pr.num || pr.name || "PAIR") : "SECRET")}${tab("asset", "ASSET")}<span class="sp"></span>
       ${side === "pair" && pr ? `<button class="btn ps-go" data-a="parch:${pr.id}">ARCHIVE FILE ↗</button>` : ""}
       ${(me ? p.useProfile !== false : hasProfile(pr)) && side !== "asset" ? `<button class="ed" data-a="pexp:png:${me ? p.id : pr.id}">이미지 저장</button><button class="ed" data-a="pexp:html:${me ? p.id : pr.id}">HTML 저장</button>` : ""}
-      <label class="ed" style="cursor:pointer">프로필 파일 불러오기<input type="file" class="ps-file" data-id="${p.id}" accept=".json,.html,.htm" hidden></label>
+      <label class="ed" style="cursor:pointer">프로필 불러오기<input type="file" class="ps-file" data-id="${p.id}" accept=".json,.html,.htm" hidden></label>
       <button class="ed" data-a="pedit:${p.id}">페르소나 편집</button></div>
     <div class="pflip"><div class="file-b">${body}</div></div></div>`;
 }
@@ -57,8 +57,10 @@ export function drawPersona() {
     const [n, en] = facName(k);
     return `<div data-faction="${k}"><div class="grp"><b>${esc(n)}</b><small>${esc(en)}</small><i></i><span>${String(ps.length).padStart(2, "0")}</span></div>${k === "ledger" ? `<div class="lgrid">${ps.map(lcard).join("")}</div>` : `<div class="pgrid">${ps.map(card).join("")}</div>`}</div>`;
   }).join("");
-  el.innerHTML = `<div class="ed-bar ps-bar"><h3>PERSONA</h3><div class="ed-acts">
-      ${S.user ? `<button class="btn" data-a="pnew">ADD PROFILE</button><label class="btn" style="cursor:pointer">IMPORT PROFILE<input type="file" class="ps-file" accept=".json,.html,.htm" hidden></label>` : ""}
+  // 상단바: 왼쪽은 추가·불러오기, 오른쪽은 테마·로그인·아카이브 복귀 (메인 상단바처럼)
+  el.innerHTML = `<div class="ed-bar ps-bar"><h3>PERSONA</h3><div class="ps-l">
+      ${S.user ? `<button class="btn" data-a="pnew">ADD PROFILE</button><label class="btn" style="cursor:pointer">IMPORT PROFILE<input type="file" class="ps-file" accept=".json,.html,.htm" hidden></label>` : ""}</div>
+      <div class="ps-r"><button class="ps-t ic-theme" data-a="theme"></button><button class="ps-t" data-a="login">${S.user ? "Logout" : "Login"}</button>
       <button class="btn" data-a="pback">ARCHIVE →</button></div></div>
     <div class="ps-body"><section class="sec wrap">
       <p class="kicker">AFTERMESS<br>PERSONA FILE</p>
@@ -69,6 +71,7 @@ export function drawPersona() {
   drawFile();
   hydrate(el);
   el.querySelector(".ps-body").scrollTop = y;
+  hooks.theme?.();
 }
 export function openPersona() {
   built = true; drawPersona();

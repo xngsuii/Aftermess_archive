@@ -1,5 +1,5 @@
 // 공용 도구: 글자 변환, 이미지 지연 로딩, 편집 양식, 알림
-import { getImage, saveImage, delImage, compress, collectIds, thumbId } from "./store.js?v=2";
+import { getImage, saveImage, delImage, compress, collectIds, thumbId } from "./store.js?v=3";
 
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // **굵게**, __밑줄 강조__, {i:기울임}, {g:회색} {w:흰색} {r:진영 색}. 중괄호 표시는 한 번 겹쳐 쓸 수 있다.
